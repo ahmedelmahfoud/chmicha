@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chmicha, portfolio d’Ahmed Elmahfoud</title>
+<meta name="description" content="Portfolio d’Ahmed Elmahfoud Chmicha : UI/UX design, identité visuelle, motion design, vidéo et animation 2D. Kénitra, Maroc.">
+<meta name="theme-color" content="#06180f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="chmicha">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Chmicha, portfolio d’Ahmed Elmahfoud">
+<meta property="og:description" content="Interfaces, identités visuelles, motion design et vidéo. Kénitra, Maroc.">
+<!-- Ila tbeddel lien dyal site, beddel had 3 dyal stora -->
+<link rel="canonical" href="https://ahmedelmahfoud.github.io/chmicha/">
+<meta property="og:url" content="https://ahmedelmahfoud.github.io/chmicha/">
+<meta property="og:image" content="https://ahmedelmahfoud.github.io/chmicha/images/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logo chmicha et un petit soleil jaune sur un fond vert">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Kufam:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<!--
+  BACH TBEDDEL LES TEXTES :
+  - Le français est écrit directement dans la page.
+  - L’anglais est juste à côté, dans data-en="...".
+  - Les projets sont dans le fichier projects.js.
+-->
+<body>
+<a class="skip" href="#projets" data-en="Skip to projects">Aller aux projets</a>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="mark" href="#accueil" aria-label="Ahmed Elmahfoud Chmicha">
+    <svg class="mark-mot" viewBox="0 0 360.67 84.9" aria-hidden="true"><path d="M56.16 61.26A23 23 0 1 1 56.16 28.74L48.38 36.52A12 12 0 1 0 48.38 53.48ZM46.77 57.37a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM46.77 32.63a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0Z"/><path class="rayons" style="transform-origin:39.9px 45px" d="M65.28 65.15L68.11 67.98L62.88 73.21L60.05 70.39ZM43.6 77.2L43.6 81.2L36.2 81.2L36.2 77.2ZM19.75 70.39L16.92 73.21L11.69 67.98L14.52 65.15ZM7.7 48.7L3.7 48.7L3.7 41.3L7.7 41.3ZM14.52 24.85L11.69 22.02L16.92 16.79L19.75 19.61ZM36.2 12.8L36.2 8.8L43.6 8.8L43.6 12.8ZM60.05 19.61L62.88 16.79L68.11 22.02L65.28 24.85ZM58.97 67.77a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM61.8 70.6a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM36.2 77.2a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM36.2 81.2a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM13.43 67.77a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM10.6 70.6a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM4 45a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM0 45a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM13.43 22.23a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM10.6 19.4a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM36.2 12.8a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM36.2 8.8a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM58.97 22.23a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0ZM61.8 19.4a3.7 3.7 0 1 1 7.4 0a3.7 3.7 0 1 1 -7.4 0Z"/><path class="lettres" d="M86.7 5.5L86.7 62.5L75.7 62.5L75.7 5.5ZM75.7 42.5A20.5 20.5 0 0 1 116.7 42.5L105.7 42.5A9.5 9.5 0 0 0 86.7 42.5ZM116.7 42.5L116.7 62.5L105.7 62.5L105.7 42.5ZM136.7 40.4L136.7 62.5L125.7 62.5L125.7 40.4ZM125.7 40.4A18.4 18.4 0 0 1 162.5 40.4L151.5 40.4A7.4 7.4 0 0 0 136.7 40.4ZM162.5 40.4L162.5 62.5L151.5 62.5L151.5 40.4ZM151.5 40.4A18.4 18.4 0 0 1 188.3 40.4L177.3 40.4A7.4 7.4 0 0 0 162.5 40.4ZM188.3 40.4L188.3 62.5L177.3 62.5L177.3 40.4ZM208.3 27.5L208.3 62.5L197.3 62.5L197.3 27.5ZM256.56 61.26A23 23 0 1 1 256.56 28.74L248.78 36.52A12 12 0 1 0 248.78 53.48ZM275.67 5.5L275.67 62.5L264.67 62.5L264.67 5.5ZM264.67 42.5A20.5 20.5 0 0 1 305.67 42.5L294.67 42.5A9.5 9.5 0 0 0 275.67 42.5ZM305.67 42.5L305.67 62.5L294.67 62.5L294.67 42.5ZM314.67 45a23 23 0 1 1 46 0a23 23 0 1 1 -46 0ZM325.67 45a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM360.67 45L360.67 62.5L349.67 62.5L349.67 45ZM75.7 5.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM75.7 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM75.7 42.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM105.7 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM125.7 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM151.5 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM177.3 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM197.3 27.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM197.3 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM247.17 57.37a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM247.17 32.63a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM264.67 5.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM264.67 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM264.67 42.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM294.67 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM349.67 45a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM349.67 62.5a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM195.98 9.5a6.82 6.82 0 1 1 13.64 0a6.82 6.82 0 1 1 -13.64 0Z"/></svg>
+    <svg class="mark-soleil" viewBox="0 0 92.24 106.48" aria-hidden="true"><path d="M74.81 74.81A30.5 30.5 0 1 1 74.81 31.67L67.03 39.45A19.5 19.5 0 1 0 67.03 67.03ZM65.42 70.92a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0ZM65.42 35.56a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0Z"/><path class="rayons" style="transform-origin:53.24px 53.24px" d="M87 80.46L90.89 84.35L84.35 90.89L80.46 87ZM57.86 96.36L57.86 101.86L48.62 101.86L48.62 96.36ZM26.02 87L22.13 90.89L15.59 84.35L19.48 80.46ZM10.12 57.86L4.62 57.86L4.62 48.62L10.12 48.62ZM19.48 26.02L15.59 22.13L22.13 15.59L26.02 19.48ZM48.62 10.12L48.62 4.62L57.86 4.62L57.86 10.12ZM80.46 19.48L84.35 15.59L90.89 22.13L87 26.02ZM79.11 83.73a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM83 87.62a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM48.62 96.36a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM48.62 101.86a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM18.13 83.73a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM14.24 87.62a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM5.5 53.24a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM0 53.24a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM18.13 22.75a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM14.24 18.86a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM48.62 10.12a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM48.62 4.62a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM79.11 22.75a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0ZM83 18.86a4.62 4.62 0 1 1 9.24 0a4.62 4.62 0 1 1 -9.24 0Z"/></svg>
+  </a>
+  <nav aria-label="Navigation" data-en-label="Navigation">
+    <a href="#projets" data-en="Work">Projets</a>
+    <a href="#services" data-en="Services">Services</a>
+    <a href="#a-propos" data-en="About">À propos</a>
+    <a href="#contact" data-en="Contact">Contact</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Langue">
+    <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero" id="accueil" data-scene="hero">
+    <p class="sun-label" id="sun-label" aria-hidden="true" data-en="Chmicha: “little sun” in Darija">Chmicha : « petit soleil » en darija</p>
+    <div class="hero-text">
+      <h1><span>Ahmed</span> <span>Elmahfoud</span> <span>Chmicha</span></h1>
+      <div class="hero-side">
+        <p data-en="Multimedia engineering and digital creativity. Interfaces, visual identities, motion design and video, from Kenitra.">Ingénierie multimédia et créativité numérique. Interfaces, identités visuelles, motion design et vidéo, depuis Kénitra.</p>
+        <div class="actions">
+          <a class="btn" href="#projets" data-en="See the work">Voir les projets</a>
+          <a class="btn quiet" href="#contact" data-en="Get in touch">Me contacter</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="solid work" id="projets">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-en="Work">Projets</h2>
+        <p id="work-note" data-en="Work from my studies, my internship and my own time, sorted by craft. Those marked “concept” are exercises, with no client.">Travaux d’études, de stage et personnels, rangés par métier. Ceux marqués « concept » sont des exercices, sans client.</p>
+        <ul class="links jump" id="jump"></ul>
+      </div>
+      <div class="groups" id="grid"></div>
+      <noscript><p>Activez JavaScript pour voir les projets.</p></noscript>
+    </div>
+  </section>
+
+  <section class="services" id="services" data-scene="services">
+    <div class="wrap">
+      <h2 data-en="Services">Services</h2>
+      <ol>
+        <li data-shape="ui">
+          <h3 data-en="UI/UX design">UI/UX design</h3>
+          <p data-en="Web and mobile interfaces, from the first user flow to the clickable prototype. Each screen answers one question and leads to the next.">Des interfaces web et mobile, du premier parcours au prototype cliquable. Chaque écran répond à une question et mène au suivant.</p>
+        </li>
+        <li data-shape="brand">
+          <h3 data-en="Graphic design and visual identity">Design graphique et identité visuelle</h3>
+          <p data-en="Logo, colours, typography and the rules that hold them together, on a business card as well as on a shopfront.">Logo, couleurs, typographie, et les règles qui les tiennent ensemble, sur une carte de visite comme sur une façade.</p>
+        </li>
+        <li data-shape="motion">
+          <h3 data-en="Motion graphics and animation">Motion graphics et animation</h3>
+          <p data-en="Animated logos, title sequences and social clips, where timing says as much as the drawing.">Logos animés, génériques et formats pour les réseaux, où le rythme compte autant que le dessin.</p>
+        </li>
+        <li data-shape="video">
+          <h3 data-en="Video editing and audiovisual production">Montage vidéo et production audiovisuelle</h3>
+          <p data-en="From storyboard to final export: shooting plan, edit, sound and colour grading.">Du storyboard à l’export final : découpage, montage, son et étalonnage.</p>
+        </li>
+        <li data-shape="interactive">
+          <h3 data-en="Interactive design and digital creativity">Design interactif et créativité numérique</h3>
+          <p data-en="Pages and installations that respond to touch. Move over the tiles: they react to you.">Des pages et des installations qui réagissent au geste. Passez sur les carreaux : ils vous répondent.</p>
+        </li>
+        <li data-shape="anim2d">
+          <h3 data-en="2D animation and AI-assisted creation">Animation 2D et création assistée par IA</h3>
+          <p data-en="Characters, sets and short stories. AI helps explore ideas quickly; the drawing and the edit decide.">Personnages, décors et histoires courtes. L’IA sert à explorer vite ; le dessin et le montage tranchent.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="solid about" id="a-propos">
+    <div class="wrap">
+      <h2 data-en="About">À propos</h2>
+      <div class="about-grid">
+        <div class="about-text">
+          <p class="lead" data-en="My field is multimedia engineering and digital creativity: where design, moving image and interaction meet.">Mon domaine est l’ingénierie multimédia et la créativité numérique : là où le design, l’image animée et l’interaction se rencontrent.</p>
+          <p data-en="One project often needs several of these skills at once. A brand needs its logo, then a page to live on, then a film to be seen. I like following the same idea through all three, so that it stays recognisable from one to the next.">Un même projet demande souvent plusieurs de ces métiers. Une marque a besoin d’un logo, puis d’une page pour exister, puis d’un film pour être vue. J’aime suivre la même idée à travers les trois, pour qu’elle reste reconnaissable de l’un à l’autre.</p>
+          <p data-en="I work from Kenitra, on site or remotely.">Je travaille depuis Kénitra, sur place ou à distance.</p>
+        </div>
+        <dl class="langs">
+          <div><dt data-en="Arabic">Arabe</dt><dd data-en="Native">Langue maternelle</dd></div>
+          <div><dt data-en="French">Français</dt><dd data-en="Intermediate">Intermédiaire</dd></div>
+          <div><dt data-en="English">Anglais</dt><dd data-en="Intermediate">Intermédiaire</dd></div>
+          <div><dt data-en="German">Allemand</dt><dd data-en="Beginner (A2)">Débutant (A2)</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-scene="contact">
+    <div class="wrap">
+      <h2 data-en="Let’s talk about your project">Parlons de votre projet</h2>
+      <p data-en="Write a few lines about what you need, when you need it, and what already exists.">Écrivez-moi en quelques lignes ce qu’il vous faut, pour quand, et ce qui existe déjà.</p>
+      <div class="mail">
+        <a id="mail" href="mailto:ahmedelmahfoudchmicha@gmail.com">ahmedelmahfoudchmicha<wbr>@gmail.com</a>
+      </div>
+      <div class="actions">
+        <a class="btn" href="mailto:ahmedelmahfoudchmicha@gmail.com" data-en="Write an email">Écrire un email</a>
+        <button class="btn quiet" type="button" id="copy" data-en="Copy the address">Copier l’adresse</button>
+      </div>
+      <p id="copied" class="copied" role="status"></p>
+      <ul class="links">
+        <li><a href="https://github.com/ahmedelmahfoud" target="_blank" rel="noopener">GitHub</a></li>
+        <!-- Bach tzid chi réseau, 7eyyed had les flèches w beddel lien :
+        <li><a href="https://instagram.com/..." target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.linkedin.com/in/..." target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://wa.me/212..." target="_blank" rel="noopener">WhatsApp</a></li>
+        -->
+      </ul>
+    </div>
+    <footer class="wrap">
+      <span>© <span id="year">2027</span> Ahmed Elmahfoud Chmicha</span>
+      <span data-en="Kenitra, Morocco">Kénitra, Maroc</span>
+      <a href="#accueil" data-en="Back to top">Haut de page</a>
+    </footer>
+  </section>
+
+</main>
+
+<dialog id="case" aria-labelledby="case-title">
+  <div class="case-bar">
+    <span id="case-type"></span>
+    <button type="button" id="case-close" data-en="Close">Fermer</button>
+  </div>
+  <article class="case-body">
+    <div class="case-head">
+      <h2 id="case-title" tabindex="-1"></h2>
+      <div>
+        <p class="lead" id="case-intro"></p>
+        <p id="case-status"></p>
+      </div>
+    </div>
+    <div id="case-media"></div>
+    <div class="case-notes" id="case-notes"></div>
+    <div class="case-nav">
+      <button type="button" id="case-prev"></button>
+      <button type="button" id="case-next"></button>
+    </div>
+  </article>
+</dialog>
+
+<script src="projects.js"></script>
+<script src="main.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
