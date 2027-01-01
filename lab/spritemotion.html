@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpriteMotion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500&display=swap">
+<style>
+  :root { --bg: #0a0d0a; --panel: #1a1f1a; --lime: #8fb521; --deep: #2c3f12; --ink: #f2f5ea; --soft: #a9b2a0; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 400 1rem/1.4 "Readex Pro", "Segoe UI", sans-serif; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 12px; padding: 12px; overflow: hidden; }
+  .stage { position: relative; min-height: 0; background: radial-gradient(60% 70% at 50% 52%, #8fb12b, #4f6d17 60%, #2a3b12); overflow: hidden; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .read { position: absolute; left: 0; top: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 18px 22px; }
+  .read div { display: flex; gap: 8px; } .read dt { color: #dfe8c6; } .read dd { margin: 0; font-weight: 500; }
+  .strip { display: flex; background: var(--deep); overflow-x: auto; }
+  .strip button { flex: 1 1 0; min-width: 44px; max-width: 110px; height: 78px; padding: 0; border: 0; background: none; cursor: pointer; margin-inline: auto; }
+  .strip button:hover { background: #45601b; } .strip button[aria-current=true] { background: var(--lime); }
+  .strip canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+  .say { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; min-width: 0; }
+  .say legend { padding: 0; margin-bottom: 8px; color: var(--soft); }
+  .b { min-height: 44px; padding: 0 18px; border: 0; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+  .b:hover { background: #2a322a; } .b[aria-pressed=true] { background: var(--lime); color: #11160a; }
+  .tools { display: flex; gap: 8px; align-self: flex-end; }
+  :focus-visible { outline: 3px solid #f4b13e; outline-offset: -3px; }
+  @media (max-width: 640px) { .strip button { height: 58px; } .read { padding: 12px 14px; gap: 0 18px; font-size: .9375rem; } .b { padding: 0 14px; } }
+</style>
+</head>
+<body>
+<div class="stage"><canvas id="c" role="img" aria-label="Personnage animé"></canvas>
+  <dl class="read" aria-live="polite"><div><dt data-en="Action">Action</dt><dd id="r-action"></dd></div><div><dt data-en="Speed">Vitesse</dt><dd id="r-speed"></dd></div><div><dt data-en="Language">Langue</dt><dd id="r-lang"></dd></div></dl>
+</div>
+<div class="strip" id="strip"></div>
+<div class="panel">
+  <fieldset class="say" id="say"><legend data-en="Pick a sentence to see what the app made">Choisissez une phrase pour voir ce que l’application a produit</legend></fieldset>
+  <div class="tools">
+    <button class="b" id="play" type="button"></button>
+    <button class="b" id="onion" type="button" aria-pressed="false" data-en="Onion skin">Pelure d’oignon</button>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const en = new URLSearchParams(location.search).get('lang') === 'en', L = en ? 1 : 0;
+  if (en) { document.documentElement.lang = 'en'; document.querySelectorAll('[data-en]').forEach(n => n.textContent = n.dataset.en); }
+  const $ = id => document.getElementById(id), S = 256;
+  /* Le personnage démo de SpriteMotion, 256 px par image. */
+  const SHOW = [
+    { say: 'khalih ytmcha', src: 'marche', n: 8, fps: 10, action: ['marche', 'walk'], speed: ['normale', 'normal'], lang: ['darija', 'Darija'] },
+    { say: 'khalih yjri b zerba', src: 'course', n: 8, fps: 28, action: ['course', 'run'], speed: ['rapide', 'fast'], lang: ['darija', 'Darija'] },
+    { say: 'ynqez 3ali mra wa7da', src: 'saut', n: 5, fps: 8, rest: 6, action: ['saut', 'jump'], speed: ['normale', 'normal'], lang: ['darija', 'Darija'] }
+  ];
+  const canvas = $('c'), g = canvas.getContext('2d');
+  let cur = 0, at = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, onion = false, last = 0;
+
+  for (const s of SHOW) { s.img = new Image(); s.img.onload = () => { s.ok = true; if (s === SHOW[cur]) pick(cur); }; s.img.src = '../images/sprite-' + s.src + '.webp'; }
+  $('say').append(...SHOW.map((s, i) => {
+    const b = Object.assign(document.createElement('button'), { className: 'b', type: 'button', textContent: s.say });
+    b.onclick = () => pick(i); return b;
+  }));
+  function pick(i) {
+    cur = i; at = 0; const s = SHOW[i];
+    [...$('say').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    $('r-action').textContent = s.action[L]; $('r-speed').textContent = s.speed[L]; $('r-lang').textContent = s.lang[L];
+    $('strip').replaceChildren(...Array.from({ length: s.n }, (_, k) => {
+      const b = document.createElement('button'), c = Object.assign(document.createElement('canvas'), { width: 160, height: 160 });
+      b.type = 'button'; b.setAttribute('aria-label', 'Image ' + (k + 1)); b.append(c);
+      if (s.ok) { const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(s.img, k * S, 0, S, S, 0, 0, 160, 160); }
+      b.onclick = () => { at = k; play(false); draw(); }; return b;
+    }));
+    draw();
+  }
+  function play(v) { playing = v; $('play').textContent = v ? 'Pause' : en ? 'Play' : 'Lecture'; }
+  $('play').onclick = () => play(!playing);
+  $('onion').onclick = e => { onion = !onion; e.currentTarget.setAttribute('aria-pressed', onion); draw(); };
+
+  function draw() {
+    const s = SHOW[cur], d = Math.min(2, devicePixelRatio), w = canvas.clientWidth * d, h = canvas.clientHeight * d;
+    if (canvas.width !== Math.round(w) || canvas.height !== Math.round(h)) { canvas.width = Math.round(w); canvas.height = Math.round(h); }
+    g.clearRect(0, 0, w, h); if (!s.ok) return;
+    const z = Math.min(h * 1.02, w * .9), x = (w - z) / 2, y = h - z * 1.0, k = Math.min(at, s.n - 1);
+    g.fillStyle = '#16200a66'; g.beginPath(); g.ellipse(w / 2, y + z * .955, z * .2, z * .022, 0, 0, 7); g.fill();
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    const put = (f, a, dx) => { g.globalAlpha = a; g.drawImage(s.img, ((f % s.n + s.n) % s.n) * S, 0, S, S, x + dx, y, z, z); g.globalAlpha = 1; };
+    if (onion) for (const q of [3, 2, 1]) { put(k - q, .5 - q * .12, -q * z * .17); put(k + q, .5 - q * .12, q * z * .17); }
+    put(k, 1, 0);
+    [...$('strip').children].forEach((b, i) => b.setAttribute('aria-current', i === k));
+  }
+  function tick(t) {
+    const s = SHOW[cur];
+    if (playing && t - last > 1000 / s.fps) { last = t; at = (at + 1) % (s.n + (s.rest || 0)); draw(); }
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', draw);
+  play(playing); pick(0); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

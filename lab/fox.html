@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fox en 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: #04130c radial-gradient(90% 75% at 50% 38%, #0f4a31 0%, #08281a 48%, #04130c 100%); color: #edf3ea; font: 500 1rem/1.4 "Instrument Sans", "Segoe UI", sans-serif; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; outline-offset: -4px; }
+  canvas.hold { cursor: grabbing; }
+  .ui { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px clamp(16px, 3vw, 36px); pointer-events: none; }
+  .ui > * { pointer-events: auto; }
+  fieldset { border: 0; padding: 0; display: flex; }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  button { min-height: 44px; padding: 0 18px; border: 2px solid #ffffff55; margin-left: -2px; background: #04130ccc; color: inherit; font: inherit; cursor: pointer; }
+  button:first-of-type { margin-left: 0; }
+  button:hover { border-color: #edf3ea; position: relative; }
+  button[aria-pressed=true] { background: #edf3ea; color: #06180f; border-color: #edf3ea; }
+  :focus-visible { outline: 3px solid #f4b13e; outline-offset: 2px; position: relative; z-index: 1; }
+  .hint { color: #bcd3c5; pointer-events: none; }
+  .fail { position: absolute; inset: 0; display: none; place-items: center; background: url("../images/fox.jpg") 50% 50% / cover; }
+  .off .fail { display: grid; } .off canvas, .off .ui { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" role="img" aria-label="Fox, le renard en 3D. Les flèches du clavier le font tourner." data-en-label="Fox, the 3D fox. Arrow keys turn it."></canvas>
+<div class="ui">
+  <fieldset id="modes">
+    <legend data-en="Display">Affichage</legend>
+    <button type="button" data-mode="fur" aria-pressed="true" data-en="Fur">Pelage</button>
+    <button type="button" data-mode="clay" aria-pressed="false" data-en="Surface">Surface</button>
+    <button type="button" data-mode="wire" aria-pressed="false" data-en="Wireframe">Fil de fer</button>
+  </fieldset>
+  <p class="hint" data-en="Drag to turn it">Faites glisser pour le tourner</p>
+</div>
+<div class="fail" role="img" aria-label="Fox"></div>
+<script src="fox-data.js"></script>
+<script>
+(() => {
+  'use strict';
+  const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
+  const canvas = document.getElementById('c');
+  if (new URLSearchParams(location.search).get('lang') === 'en') {
+    document.documentElement.lang = 'en';
+    document.querySelectorAll('[data-en]').forEach(n => n.textContent = n.dataset.en);
+    canvas.setAttribute('aria-label', canvas.dataset.enLabel);
+  }
+  const fail = e => { document.body.classList.add('off'); console.warn('Fox 3D:', e); };
+  import(THREE_URL).then(start).catch(fail);
+
+  function start(T) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = Math.min(innerWidth, innerHeight) < 480;
+    const r = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 60);
+
+    /* ----- Lumières : une clé chaude, un remplissage vert, un contre-jour ----- */
+    scene.add(new T.HemisphereLight(0xd8ffe9, 0x0a2a1b, 1.15));
+    const key = new T.DirectionalLight(0xfff3e2, 2.75); key.position.set(4.5, 6.5, 6);
+    key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.normalBias = .03;
+    Object.assign(key.shadow.camera, { left: -3, right: 3, top: 4.5, bottom: -1.5, near: 1, far: 18 });
+    const rim = new T.DirectionalLight(0xffc06a, 2.6); rim.position.set(-4, 4.5, -5);
+    const side = new T.DirectionalLight(0x8fd6b3, .9); side.position.set(-6, 2, 4);
+    scene.add(key, rim, side);
+    const ground = new T.Mesh(new T.CircleGeometry(9, 48), new T.ShadowMaterial({ opacity: .5 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = .02; ground.receiveShadow = true; scene.add(ground);
+
+    /* ----- Maillage ----- */
+    const u16 = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return new Uint16Array(a.buffer); };
+    const COLORS = { orange: new T.Color(.8, .176, 0), white: new T.Color(.92, .92, .9), black: new T.Color(.012, .012, .012), brown: new T.Color(.2, .008, .008) };
+    const LOOK = { tete: ['orange', .062], corps: ['orange', .055], queue: ['orange', .085], sourcils: ['brown', .03], masque: ['white', .02], oreilles: ['white', .02], ventre: ['white', .022], yeux: ['black', 0], nez: ['black', 0], bouche: ['black', 0] };
+    const HEAD = ['tete', 'masque', 'oreilles', 'yeux', 'sourcils', 'nez', 'bouche'];
+    const fox = new T.Group(), head = new T.Group(), NECK = 1.55; fox.add(head); head.position.y = NECK; scene.add(fox);
+    const SHELLS = small ? 12 : 20, clay = [], wires = [];
+    const clayMat = new T.MeshStandardMaterial({ color: 0xb9c4bd, roughness: .85 });
+    const hull = new T.MeshBasicMaterial({ color: 0x07241a, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const line = new T.LineBasicMaterial({ color: 0x8fd6b3, transparent: true, opacity: .75 });
+
+    /* Le pelage : des copies de la surface, chacune un peu plus loin,
+       où il ne reste que la pointe des poils assez longs. */
+    function furMaterial(color, len, root) {
+      const m = new T.MeshStandardMaterial({ color, roughness: .92 });
+      m.onBeforeCompile = s => {
+        s.uniforms.uLen = { value: len }; s.uniforms.uN = { value: SHELLS }; s.uniforms.uRoot = { value: root };
+        s.vertexShader = 'uniform float uLen, uN; varying float vH; varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>',
+          `vH = float(gl_InstanceID) / uN; vP = position;
+           vec3 transformed = position + normalize(normal + vec3(0., -.55 * vH, 0.)) * uLen * vH;`);
+        s.fragmentShader = `varying float vH; varying vec3 vP; uniform float uRoot;
+          vec3 h3(vec3 p) { p = fract(p * vec3(.1031, .103, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }\n` +
+          s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+          float tip = 0.;
+          { vec3 q = vP * 46. + 200.; vec3 c = floor(q - .5); float best = 9.; vec3 w = vec3(0.);
+            for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++) {
+              vec3 n = c + vec3(float(x), float(y), float(z)); vec3 h = h3(n); float d = length(n + .2 + h * .6 - q); if (d < best) { best = d; w = h; } }
+            float tall = .45 + .55 * w.x; tip = vH / tall;
+            if (vH > 0. && (tip > 1. || best > .62 * (1. - tip * .8))) discard;
+            diffuseColor.rgb *= mix(uRoot, 1.1, pow(vH, .75)) * (1. + (w.y - .5) * (1. - uRoot) * .5); }`);
+      };
+      return m;
+    }
+    for (const [name, p] of Object.entries(FOX)) {
+      const v = u16(p.v), q = u16(p.q), pos = new Float32Array(v.length), tri = [], seg = new Set();
+      for (let i = 0; i < v.length; i++) pos[i] = p.o[i % 3] + v[i] * p.s[i % 3] - (HEAD.includes(name) && i % 3 === 1 ? NECK : 0);
+      for (let i = 0; i < q.length; i += 4) {
+        const f = [q[i], q[i + 1], q[i + 2], q[i + 3]];
+        tri.push(f[0], f[1], f[2]); if (f[2] !== f[3]) tri.push(f[0], f[2], f[3]);
+        f.forEach((a, k) => { const b = f[(k + 1) % 4]; if (a !== b) seg.add(Math.min(a, b) * 65536 + Math.max(a, b)); });
+      }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(tri); g.computeVertexNormals();
+      const [tint, len] = LOOK[name], box = HEAD.includes(name) ? head : fox;
+      const mat = len ? furMaterial(COLORS[tint], len, tint === 'white' ? .8 : .42) : new T.MeshStandardMaterial({ color: COLORS[tint], roughness: .18 });
+      const n = len ? (len > .04 ? SHELLS : 8) : 1, mesh = new T.InstancedMesh(g, mat, n), id = new T.Matrix4();
+      for (let i = 0; i < n; i++) mesh.setMatrixAt(i, id);
+      mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.userData = { mat, n };
+      if (len && n !== SHELLS) { const c = mat.onBeforeCompile; mat.onBeforeCompile = s => { c(s); s.uniforms.uN.value = n; }; mat.customProgramCacheKey = () => 'short'; }
+      const lg = new T.BufferGeometry(); lg.setAttribute('position', g.attributes.position); lg.setIndex([...seg].flatMap(k => [Math.floor(k / 65536), k % 65536]));
+      const w = new T.LineSegments(lg, line); w.visible = false;
+      box.add(mesh, w); clay.push(mesh); wires.push(w);
+    }
+
+    /* ----- Affichage ----- */
+    const buttons = [...document.querySelectorAll('[data-mode]')];
+    function mode(m) {
+      for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.mode === m);
+      for (const x of clay) { x.material = m === 'fur' ? x.userData.mat : m === 'clay' ? clayMat : hull; x.count = m === 'fur' ? x.userData.n : 1; }
+      for (const w of wires) w.visible = m === 'wire';
+      wake();
+    }
+    for (const b of buttons) b.addEventListener('click', () => mode(b.dataset.mode));
+
+    /* ----- Mouvement : on le tourne, et il regarde la souris ----- */
+    let yaw = -.42, goal = -.42, held = null, touched = calm, lx = 0, ly = 0, hx = 0, hy = 0, last = 0, raf = 0, idle = 0, seen = true;
+    const wake = () => { idle = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    canvas.addEventListener('pointerdown', e => { held = e.clientX; touched = true; canvas.setPointerCapture(e.pointerId); canvas.classList.add('hold'); });
+    canvas.addEventListener('pointermove', e => {
+      if (held !== null) { goal += (e.clientX - held) * .0085; held = e.clientX; }
+      if (e.pointerType === 'mouse') { lx = e.clientX / innerWidth * 2 - 1; ly = e.clientY / innerHeight * 2 - 1; }
+      wake();
+    });
+    const drop = () => { held = null; canvas.classList.remove('hold'); };
+    canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+    canvas.addEventListener('pointerleave', () => { lx = ly = 0; wake(); });
+    canvas.addEventListener('keydown', e => { const d = { ArrowLeft: -.3, ArrowRight: .3 }[e.key]; if (d) { goal += d; touched = true; e.preventDefault(); wake(); } });
+
+    function size() {
+      const w = innerWidth, h = innerHeight; if (!w || !h) return;
+      r.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2)); r.setSize(w, h, false);
+      cam.aspect = w / h;
+      const d = Math.max(5.25, 3.4 / cam.aspect) / 2 / Math.tan(cam.fov * Math.PI / 360);
+      cam.position.set(0, 2.6, d); cam.lookAt(0, 1.78, 0); cam.updateProjectionMatrix(); wake();
+    }
+    function tick(now) {
+      raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!touched) goal += dt * .22;
+      const k = calm ? 1 : 1 - Math.exp(-dt * 9), s = calm ? 1 : 1 - Math.exp(-dt * 5);
+      const turn = (goal - yaw) * k; yaw += turn;
+      const front = Math.max(0, Math.cos(yaw)); // de dos, il ne se tord pas le cou
+      const tx = front * (lx * .42 - Math.sin(yaw) * .3), ty = front * ly * .16;
+      const a = (tx - hx) * s, b = (ty - hy) * s; hx += a; hy += b;
+      fox.rotation.y = yaw; head.rotation.set(hy, hx, -hx * .1);
+      r.render(scene, cam);
+      idle = Math.abs(turn) + Math.abs(a) + Math.abs(b) < 1e-4 ? idle + 1 : 0;
+      if (seen && !document.hidden && (!touched || held !== null || idle < 10)) raf = requestAnimationFrame(tick);
+    }
+    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) wake(); }).observe(canvas); // hors de l'écran, il se repose
+    addEventListener('resize', size); document.addEventListener('visibilitychange', wake);
+    size(); wake();
+  }
+})();
+</script>
+</body>
+</html>
